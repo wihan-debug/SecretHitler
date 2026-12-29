@@ -277,6 +277,86 @@ body {
   margin: 8px 0;
 }
 
+/* Dramatic Role Card Intro & 3D Flip */
+.dossier-stage {
+  perspective: 1000px;
+  margin: 14px 0 18px;
+}
+
+.dossier-card {
+  position: relative;
+  width: 100%;
+  min-height: 190px;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dossier-card.flipped {
+  transform: rotateY(180deg);
+}
+
+.dossier-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.dossier-front {
+  background: radial-gradient(circle at center, #261b18 0%, #110c0b 100%);
+  border: 2px solid var(--gold-dim);
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.75), inset 0 0 25px rgba(212, 175, 55, 0.12);
+  cursor: pointer;
+}
+
+.wax-seal {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #b91c1c, #5c0b0b);
+  border: 2px solid #fca5a5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  margin-bottom: 10px;
+  box-shadow: 0 0 20px rgba(220, 38, 38, 0.55);
+  animation: sealPulse 2s infinite;
+}
+
+@keyframes sealPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 18px rgba(220, 38, 38, 0.45); }
+  50% { transform: scale(1.06); box-shadow: 0 0 28px rgba(220, 38, 38, 0.8); }
+}
+
+.dossier-back {
+  transform: rotateY(180deg);
+}
+
+.dossier-back.liberal {
+  background: linear-gradient(160deg, rgba(37, 99, 235, 0.28), rgba(15, 23, 42, 0.96));
+  border: 2px solid var(--liberal);
+  box-shadow: 0 0 28px rgba(59, 130, 246, 0.3);
+}
+
+.dossier-back.fascist {
+  background: linear-gradient(160deg, rgba(220, 38, 38, 0.28), rgba(20, 10, 12, 0.96));
+  border: 2px solid var(--fascist);
+  box-shadow: 0 0 28px rgba(239, 68, 68, 0.3);
+}
+
+.dossier-back.hitler {
+  background: linear-gradient(160deg, rgba(127, 29, 29, 0.5), rgba(12, 6, 8, 0.98));
+  border: 2px solid #ef4444;
+  box-shadow: 0 0 34px rgba(239, 68, 68, 0.5);
+}
+
 .setup-row input {
   background: var(--bg-dark);
   border: 1px solid var(--border);

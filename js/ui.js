@@ -296,26 +296,59 @@ const UI = {
     if (human.role === ROLES.FASCIST) {
       const allies = engine.players.filter((p) => p.id !== this.localPlayerId && p.role && p.role !== ROLES.LIBERAL);
       allyHtml = `
-        <p style="color:#fca5a5;font-size:13px;">
+        <p style="color:#fca5a5;font-size:13px;margin-top:8px;">
           <strong>Your Secret Allies:</strong><br/>
           ${allies.map((a) => `${a.avatar} ${a.name} (${a.role})`).join(' • ')}
         </p>
       `;
     } else if (human.role === ROLES.HITLER) {
-      allyHtml = `<p style="color:#fca5a5;font-size:13px;">In a 10-player game, you do <strong>not</strong> know who the other Fascists are—act Liberal and survive until 3+ Fascist policies are enacted!</p>`;
+      allyHtml = `<p style="color:#fca5a5;font-size:13px;margin-top:8px;">In a 10-player game, you do <strong>not</strong> know who the other Fascists are—act Liberal and survive until 3+ Fascist policies are enacted!</p>`;
     } else {
-      allyHtml = `<p style="font-size:13px;">You don't know anyone else's role. Watch votes and policy claims carefully!</p>`;
+      allyHtml = `<p style="font-size:13px;margin-top:8px;">You don't know anyone else's role. Watch votes and policy claims carefully!</p>`;
     }
 
     this.openModal(`
-      <h2>Your Secret Identity</h2>
-      <div class="role-reveal-box ${roleClass}">
-        <div style="font-size:12px;letter-spacing:1.4px;text-transform:uppercase;opacity:0.8;">Party: ${human.party}</div>
-        <div style="font-size:28px;font-weight:800;margin:6px 0;">${human.role}</div>
+      <div style="text-align:center;">
+        <div class="pill">THE COUNCIL GATHERS IN SHADOW</div>
+        <h2>Your Sealed Dossier</h2>
+        <p style="font-size:13px;margin-bottom:6px;">
+          Ten strangers sit around the mahogany table. Trust no one until the votes are cast.
+        </p>
       </div>
-      ${allyHtml}
-      <button id="modal-start-btn" class="btn btn-primary" style="width:100%;">Take My Seat &amp; Begin</button>
+
+      <div class="dossier-stage">
+        <div id="dossier-card" class="dossier-card">
+          <div id="dossier-front" class="dossier-face dossier-front">
+            <div class="wax-seal">🕯️</div>
+            <div style="font-weight:700;color:var(--gold);letter-spacing:1.5px;font-size:14px;">CONFIDENTIAL</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Click to break the wax seal &amp; reveal your faction</div>
+          </div>
+          <div class="dossier-face dossier-back ${roleClass}">
+            <div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;opacity:0.85;">Party: ${human.party}</div>
+            <div style="font-size:30px;font-weight:800;margin:6px 0;">${human.role}</div>
+            ${allyHtml}
+          </div>
+        </div>
+      </div>
+
+      <button id="modal-reveal-btn" class="btn btn-primary" style="width:100%;">🕯️ Break the Seal &amp; Reveal Card</button>
+      <button id="modal-start-btn" class="btn btn-primary hidden" style="width:100%;">Take My Seat &amp; Begin</button>
     `);
+
+    const revealCard = () => {
+      const card = document.getElementById('dossier-card');
+      if (!card || card.classList.contains('flipped')) return;
+      if (window.onCardRevealAudio) window.onCardRevealAudio();
+      card.classList.add('flipped');
+      document.getElementById('modal-reveal-btn').classList.add('hidden');
+      setTimeout(() => {
+        const startBtn = document.getElementById('modal-start-btn');
+        if (startBtn) startBtn.classList.remove('hidden');
+      }, 650);
+    };
+
+    document.getElementById('dossier-front').onclick = revealCard;
+    document.getElementById('modal-reveal-btn').onclick = revealCard;
 
     document.getElementById('modal-start-btn').onclick = () => {
       this.activeModalKey = null;
