@@ -41,8 +41,15 @@
             <div class="setup-row">
               <input id="player-name-input" type="text" maxlength="16" placeholder="Enter your name..." value="Citizen" />
               <button id="btn-quick-join" class="btn btn-primary btn-lg">
-                🎲 Join Random 10-Player Table
+                🎲 Solo vs 9 AI
               </button>
+            </div>
+            <div class="multiplayer-bar">
+              <button id="btn-host-mp" class="btn btn-primary">🌐 Host Friends Table</button>
+              <div class="join-code-group">
+                <input id="join-code-input" type="text" maxlength="10" placeholder="Room Code (e.g. 4821)" />
+                <button id="btn-join-mp" class="btn">Join Room</button>
+              </div>
             </div>
           </div>
         </div>
@@ -182,9 +189,11 @@
     </div>
   </div>
 
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="js/constants.js"></script>
   <script src="js/ai.js"></script>
   <script src="js/engine.js"></script>
+  <script src="js/network.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/main.js"></script>
 </body>

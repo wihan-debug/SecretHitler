@@ -127,8 +127,8 @@ class SecretCouncilEngine {
     }
   }
 
-  nominateChancellor(targetId) {
-    if (this.phase !== 'NOMINATION') return;
+  nominateChancellor(targetId, actorId = this.presidentId) {
+    if (this.phase !== 'NOMINATION' || actorId !== this.presidentId) return;
     const eligible = this.getEligibleChancellors();
     if (!eligible.some((p) => p.id === targetId)) return;
 
@@ -163,20 +163,26 @@ class SecretCouncilEngine {
       }, 450 + idx * 220);
     });
 
-    // If human is dead, check immediately after AIs finish
-    if (!this.getPlayer(0).alive) {
+    // If no alive humans, check immediately after AIs finish
+    const anyAliveHuman = this.getAlivePlayers().some((p) => p.isHuman);
+    if (!anyAliveHuman) {
       this.schedule(() => this.checkAllVotesIn(), 450 + aliveAIs.length * 240);
     }
   }
 
-  castHumanVote(vote) {
+  castVote(playerId, vote) {
     if (this.phase !== 'VOTING') return;
-    const human = this.getPlayer(0);
-    if (!human.alive || this.votes[0]) return;
-    this.votes[0] = vote;
+    const voter = this.getPlayer(playerId);
+    if (!voter || !voter.alive || this.votes[playerId]) return;
+    if (vote !== 'Ja' && vote !== 'Nein') return;
+    this.votes[playerId] = vote;
     this.callbacks.onSound('click');
     this.emit();
     this.checkAllVotesIn();
+  }
+
+  castHumanVote(vote) {
+    this.castVote(0, vote);
   }
 
   checkAllVotesIn() {
@@ -252,8 +258,8 @@ class SecretCouncilEngine {
     this.beginNominationPhase();
   }
 
-  presidentDiscardPolicy(index) {
-    if (this.phase !== 'LEGISLATIVE_PRES') return;
+  presidentDiscardPolicy(index, actorId = this.presidentId) {
+    if (this.phase !== 'LEGISLATIVE_PRES' || actorId !== this.presidentId) return;
     if (index < 0 || index >= this.drawnPolicies.length) return;
 
     const discarded = this.drawnPolicies.splice(index, 1)[0];
@@ -277,8 +283,8 @@ class SecretCouncilEngine {
     }
   }
 
-  proposeVeto() {
-    if (this.phase !== 'LEGISLATIVE_CHAN' || this.fascistPolicies < 5 || this.vetoRejectedThisRound) return;
+  proposeVeto(actorId = this.chancellorId) {
+    if (this.phase !== 'LEGISLATIVE_CHAN' || actorId !== this.chancellorId || this.fascistPolicies < 5 || this.vetoRejectedThisRound) return;
     const chan = this.getPlayer(this.chancellorId);
     this.systemChat(`✋ Chancellor ${chan.name} proposed a VETO!`);
     this.phase = 'VETO_CONFIRM';
@@ -288,13 +294,13 @@ class SecretCouncilEngine {
     if (!pres.isHuman) {
       this.schedule(() => {
         const accept = AI.shouldAcceptVeto(pres, this.lastGovernmentPolicies.presSaw);
-        this.resolveVeto(accept);
+        this.resolveVeto(accept, pres.id);
       }, 1000);
     }
   }
 
-  resolveVeto(accepted) {
-    if (this.phase !== 'VETO_CONFIRM') return;
+  resolveVeto(accepted, actorId = this.presidentId) {
+    if (this.phase !== 'VETO_CONFIRM' || actorId !== this.presidentId) return;
     const pres = this.getPlayer(this.presidentId);
     if (accepted) {
       this.systemChat(`🚫 President ${pres.name} ACCEPTED the Veto. Both policies discarded.`);
@@ -317,8 +323,8 @@ class SecretCouncilEngine {
     }
   }
 
-  chancellorEnactPolicy(index) {
-    if (this.phase !== 'LEGISLATIVE_CHAN') return;
+  chancellorEnactPolicy(index, actorId = this.chancellorId) {
+    if (this.phase !== 'LEGISLATIVE_CHAN' || actorId !== this.chancellorId) return;
     if (index < 0 || index >= this.chancellorPolicies.length) return;
 
     const enacted = this.chancellorPolicies.splice(index, 1)[0];
@@ -425,8 +431,8 @@ class SecretCouncilEngine {
     return aliveOthers;
   }
 
-  executePower(targetId) {
-    if (this.phase !== 'EXECUTIVE') return;
+  executePower(targetId, actorId = this.presidentId) {
+    if (this.phase !== 'EXECUTIVE' || actorId !== this.presidentId) return;
     const pres = this.getPlayer(this.presidentId);
     const target = this.getPlayer(targetId);
     if (!target || !target.alive || target.id === pres.id) return;
@@ -439,6 +445,7 @@ class SecretCouncilEngine {
       this.systemChat(`🔍 ${pres.name} investigated ${target.name}'s party membership.`);
       if (pres.isHuman) {
         this.callbacks.onPrivateInfo({
+          targetPlayerId: pres.id,
           title: `Investigation Result: ${target.name}`,
           party: target.party,
           message: `${target.name} belongs to the ${target.party} party.`,

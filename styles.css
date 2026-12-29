@@ -214,6 +214,69 @@ body {
   flex-wrap: wrap;
 }
 
+.multiplayer-bar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.join-code-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.join-code-group input {
+  background: var(--bg-dark);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  width: 170px;
+  text-transform: uppercase;
+}
+
+.waiting-roster {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.waiting-seat {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.waiting-seat.ai {
+  opacity: 0.6;
+  border-style: dashed;
+}
+
+.room-code-pill {
+  display: inline-block;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--gold);
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid var(--gold-dim);
+  padding: 8px 18px;
+  border-radius: 10px;
+  margin: 8px 0;
+}
+
 .setup-row input {
   background: var(--bg-dark);
   border: 1px solid var(--border);

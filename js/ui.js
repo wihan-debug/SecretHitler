@@ -3,6 +3,7 @@
 const UI = {
   notes: {}, // playerId -> 'unknown' | 'lib' | 'fas' | 'hit'
   activeModalKey: null,
+  localPlayerId: 0,
 
   initLobby(tables, onJoinTable) {
     const dir = document.getElementById('table-directory');
@@ -56,7 +57,8 @@ const UI = {
     this.closeModal();
   },
 
-  render(engine) {
+  render(engine, localPlayerId = 0) {
+    this.localPlayerId = localPlayerId;
     this.renderBoards(engine);
     this.renderPhaseBanner(engine);
     this.renderSeats(engine);
@@ -116,12 +118,13 @@ const UI = {
     const layer = document.getElementById('seats-layer');
     layer.innerHTML = '';
 
-    const human = engine.getPlayer(0);
+    const human = engine.getPlayer(this.localPlayerId);
     const humanIsFascist = human.role === ROLES.FASCIST; // Note: Hitler does NOT know Fascists in 10-player!
 
     const pres = engine.getPlayer(engine.presidentId);
-    const canHumanNominate = engine.phase === 'NOMINATION' && pres.isHuman;
-    const canHumanPower = engine.phase === 'EXECUTIVE' && pres.isHuman;
+    const isLocalPres = pres.id === this.localPlayerId;
+    const canHumanNominate = engine.phase === 'NOMINATION' && isLocalPres;
+    const canHumanPower = engine.phase === 'EXECUTIVE' && isLocalPres;
 
     const eligibleIds = new Set();
     if (canHumanNominate) {
@@ -135,8 +138,9 @@ const UI = {
       engine.getAlivePlayers().every((p) => engine.votes[p.id]);
 
     engine.players.forEach((p, idx) => {
-      // Position 10 seats around an ellipse; Seat 0 at bottom (90 deg = PI/2)
-      const angle = Math.PI / 2 + (idx * 2 * Math.PI) / 10;
+      // Rotate seats so localPlayerId sits at bottom center (6 o'clock)
+      const relIdx = (idx - this.localPlayerId + 10) % 10;
+      const angle = Math.PI / 2 + (relIdx * 2 * Math.PI) / 10;
       const xPct = 50 + 40 * Math.cos(angle);
       const yPct = 50 + 39 * Math.sin(angle);
 
@@ -146,7 +150,8 @@ const UI = {
       seat.style.left = `${xPct}%`;
       seat.style.top = `${yPct}%`;
 
-      if (p.isHuman) seat.classList.add('is-you');
+      const isYou = p.id === this.localPlayerId;
+      if (isYou) seat.classList.add('is-you');
       if (p.id === engine.presidentId) seat.classList.add('is-president');
       if (p.id === engine.chancellorId) seat.classList.add('is-chancellor');
       if (!p.alive) seat.classList.add('is-dead');
@@ -161,7 +166,7 @@ const UI = {
         badges.push('<span class="badge badge-term">Prev P</span>');
       }
 
-      if (humanIsFascist && !p.isHuman) {
+      if (humanIsFascist && !isYou) {
         if (p.role === ROLES.FASCIST) badges.push('<span class="badge badge-fascist-ally">Fascist</span>');
         if (p.role === ROLES.HITLER) badges.push('<span class="badge badge-hitler-ally">Hitler</span>');
       }
@@ -176,15 +181,15 @@ const UI = {
         <div class="seat-card">
           ${voteHtml}
           <div class="seat-avatar">${p.avatar}</div>
-          <div class="seat-name">${p.name}${p.isHuman ? ' (You)' : ''}</div>
+          <div class="seat-name">${p.name}${isYou ? ' (You)' : ''}</div>
           <div class="seat-badges">${badges.join('')}</div>
         </div>
       `;
 
       if (eligibleIds.has(p.id)) {
         seat.addEventListener('click', () => {
-          if (canHumanNominate) engine.nominateChancellor(p.id);
-          else if (canHumanPower) engine.executePower(p.id);
+          if (canHumanNominate) engine.nominateChancellor(p.id, this.localPlayerId);
+          else if (canHumanPower) engine.executePower(p.id, this.localPlayerId);
         });
       }
 
@@ -199,33 +204,34 @@ const UI = {
 
     const pres = engine.getPlayer(engine.presidentId);
     const chan = engine.chancellorId !== null ? engine.getPlayer(engine.chancellorId) : null;
-    const human = engine.getPlayer(0);
+    const human = engine.getPlayer(this.localPlayerId);
+    const isLocalPres = pres.id === this.localPlayerId;
 
     if (engine.phase === 'NOMINATION') {
-      prompt.textContent = pres.isHuman
+      prompt.textContent = isLocalPres
         ? 'Click an eligible glowing seat to nominate your Chancellor.'
         : `${pres.name} is choosing a Chancellor...`;
     } else if (engine.phase === 'VOTING') {
       prompt.textContent = `Proposed Ticket: ${pres.name} (Pres) & ${chan.name} (Chan)`;
-      if (human.alive && !engine.votes[0]) {
+      if (human.alive && !engine.votes[this.localPlayerId]) {
         const jaBtn = document.createElement('button');
         jaBtn.className = 'btn btn-ja';
         jaBtn.textContent = 'JA! (Approve)';
-        jaBtn.onclick = () => engine.castHumanVote('Ja');
+        jaBtn.onclick = () => engine.castVote(this.localPlayerId, 'Ja');
 
         const neinBtn = document.createElement('button');
         neinBtn.className = 'btn btn-nein';
         neinBtn.textContent = 'NEIN! (Reject)';
-        neinBtn.onclick = () => engine.castHumanVote('Nein');
+        neinBtn.onclick = () => engine.castVote(this.localPlayerId, 'Nein');
 
         bar.append(jaBtn, neinBtn);
       } else if (!human.alive) {
         prompt.textContent = 'You were executed — observing council vote...';
       } else {
-        prompt.textContent = `You voted ${engine.votes[0]}! Waiting for other players...`;
+        prompt.textContent = `You voted ${engine.votes[this.localPlayerId]}! Waiting for other players...`;
       }
     } else if (engine.phase === 'EXECUTIVE') {
-      prompt.textContent = pres.isHuman
+      prompt.textContent = isLocalPres
         ? `Click a glowing seat to ${engine.formatPowerName(engine.pendingPower)}.`
         : `${pres.name} is using ${engine.formatPowerName(engine.pendingPower)}...`;
     } else if (engine.phase === 'GAME_OVER') {
@@ -241,27 +247,27 @@ const UI = {
   },
 
   handlePhaseModals(engine) {
-    const pres = engine.getPlayer(engine.presidentId);
-    const chan = engine.chancellorId !== null ? engine.getPlayer(engine.chancellorId) : null;
+    const isLocalPres = engine.presidentId === this.localPlayerId;
+    const isLocalChan = engine.chancellorId === this.localPlayerId;
 
     if (engine.phase === 'ROLE_REVEAL') {
       if (this.activeModalKey !== 'ROLE_REVEAL') {
         this.activeModalKey = 'ROLE_REVEAL';
         this.showRoleModal(engine);
       }
-    } else if (engine.phase === 'LEGISLATIVE_PRES' && pres.isHuman) {
+    } else if (engine.phase === 'LEGISLATIVE_PRES' && isLocalPres) {
       const key = `LEG_PRES_${engine.round}`;
       if (this.activeModalKey !== key) {
         this.activeModalKey = key;
         this.showPresLegislativeModal(engine);
       }
-    } else if (engine.phase === 'LEGISLATIVE_CHAN' && chan && chan.isHuman) {
+    } else if (engine.phase === 'LEGISLATIVE_CHAN' && isLocalChan) {
       const key = `LEG_CHAN_${engine.round}_${engine.vetoRejectedThisRound}`;
       if (this.activeModalKey !== key) {
         this.activeModalKey = key;
         this.showChanLegislativeModal(engine);
       }
-    } else if (engine.phase === 'VETO_CONFIRM' && pres.isHuman) {
+    } else if (engine.phase === 'VETO_CONFIRM' && isLocalPres) {
       const key = `VETO_${engine.round}`;
       if (this.activeModalKey !== key) {
         this.activeModalKey = key;
@@ -283,12 +289,12 @@ const UI = {
   },
 
   showRoleModal(engine) {
-    const human = engine.getPlayer(0);
+    const human = engine.getPlayer(this.localPlayerId);
     const roleClass = human.role === ROLES.LIBERAL ? 'liberal' : human.role === ROLES.HITLER ? 'hitler' : 'fascist';
 
     let allyHtml = '';
     if (human.role === ROLES.FASCIST) {
-      const allies = engine.players.filter((p) => !p.isHuman && p.role !== ROLES.LIBERAL);
+      const allies = engine.players.filter((p) => p.id !== this.localPlayerId && p.role && p.role !== ROLES.LIBERAL);
       allyHtml = `
         <p style="color:#fca5a5;font-size:13px;">
           <strong>Your Secret Allies:</strong><br/>
@@ -342,7 +348,7 @@ const UI = {
         const idx = Number(el.dataset.discard);
         this.activeModalKey = null;
         this.closeModal();
-        engine.presidentDiscardPolicy(idx);
+        engine.presidentDiscardPolicy(idx, this.localPlayerId);
       };
     });
   },
@@ -377,7 +383,7 @@ const UI = {
         const idx = Number(el.dataset.enact);
         this.activeModalKey = null;
         this.closeModal();
-        engine.chancellorEnactPolicy(idx);
+        engine.chancellorEnactPolicy(idx, this.localPlayerId);
       };
     });
 
@@ -386,7 +392,7 @@ const UI = {
       vetoBtn.onclick = () => {
         this.activeModalKey = null;
         this.closeModal();
-        engine.proposeVeto();
+        engine.proposeVeto(this.localPlayerId);
       };
     }
   },
@@ -404,12 +410,12 @@ const UI = {
     document.getElementById('veto-yes').onclick = () => {
       this.activeModalKey = null;
       this.closeModal();
-      engine.resolveVeto(true);
+      engine.resolveVeto(true, this.localPlayerId);
     };
     document.getElementById('veto-no').onclick = () => {
       this.activeModalKey = null;
       this.closeModal();
-      engine.resolveVeto(false);
+      engine.resolveVeto(false, this.localPlayerId);
     };
   },
 
@@ -537,7 +543,7 @@ const UI = {
     const labels = { unknown: 'Unknown', lib: 'Liberal', fas: 'Fascist', hit: 'Hitler?' };
 
     engine.players.forEach((p) => {
-      if (p.isHuman) return;
+      if (p.id === this.localPlayerId) return;
       const state = this.notes[p.id] || 'unknown';
       const row = document.createElement('div');
       row.className = 'note-row';
@@ -553,9 +559,59 @@ const UI = {
       list.appendChild(row);
     });
 
-    const human = engine.getPlayer(0);
+    const human = engine.getPlayer(this.localPlayerId);
     document.getElementById('my-role-reminder').innerHTML =
       `Your Secret Role: <strong>${human.role}</strong> (${human.party} Party)`;
+  },
+
+  showWaitingRoomModal(roomCode, roster, isHost, onStart, onCancel) {
+    this.activeModalKey = 'WAITING_ROOM';
+    const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
+
+    const seatsHtml = Array.from({ length: 10 })
+      .map((_, i) => {
+        const p = roster[i];
+        if (p) {
+          return `<div class="waiting-seat"><span>👤 ${this.escapeHtml(p.name)}</span><span style="color:var(--gold);font-size:11px;">${i === 0 ? 'HOST' : 'READY'}</span></div>`;
+        }
+        return `<div class="waiting-seat ai"><span>🤖 AI Bot</span><span style="font-size:11px;">Auto-fill</span></div>`;
+      })
+      .join('');
+
+    const hostControls = isHost
+      ? `<button id="mp-start-btn" class="btn btn-primary" style="flex:1;">Start 10-Player Table (${roster.length} Human / ${10 - roster.length} AI)</button>`
+      : `<div style="flex:1;text-align:center;color:var(--text-muted);font-size:13px;padding:8px;">Waiting for host to start...</div>`;
+
+    this.openModal(`
+      <div style="text-align:center;">
+        <h2>Multiplayer Waiting Room</h2>
+        <div class="room-code-pill">${roomCode}</div>
+        <p style="font-size:12px;margin-bottom:8px;">Share this Room Code or copy the invite link for your friends:</p>
+        <button id="mp-copy-link" class="btn" style="margin-bottom:10px;">📋 Copy Invite Link</button>
+      </div>
+      <div class="waiting-roster">${seatsHtml}</div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        ${hostControls}
+        <button id="mp-cancel-btn" class="btn btn-danger">Leave</button>
+      </div>
+    `);
+
+    document.getElementById('mp-copy-link').onclick = () => {
+      if (navigator.clipboard) navigator.clipboard.writeText(inviteUrl);
+      document.getElementById('mp-copy-link').textContent = '✅ Link Copied!';
+    };
+    if (isHost) {
+      document.getElementById('mp-start-btn').onclick = () => {
+        this.activeModalKey = null;
+        this.closeModal();
+        onStart();
+      };
+    }
+    document.getElementById('mp-cancel-btn').onclick = () => {
+      this.activeModalKey = null;
+      this.closeModal();
+      onCancel();
+    };
   },
 
   escapeHtml(str) {

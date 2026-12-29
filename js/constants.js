@@ -88,32 +88,30 @@ function generateVirtualTables() {
   });
 }
 
-function createTablePlayers(humanName) {
-  const handles = shuffle(RANDOM_HANDLES).slice(0, 9);
+function createTablePlayers(humanRosterOrName) {
+  const roster = Array.isArray(humanRosterOrName)
+    ? humanRosterOrName.slice(0, 10)
+    : [{ name: (humanRosterOrName || 'Citizen').trim() || 'Citizen', peerId: 'local' }];
+
+  const aiNeeded = 10 - roster.length;
+  const handles = shuffle(RANDOM_HANDLES).slice(0, aiNeeded);
   const avatars = shuffle(AVATARS).slice(0, 10);
   const roles = shuffle(ROLE_DISTRIBUTION_10);
 
   const players = [];
-  // Seat 0 is always the human player (bottom center of table)
-  players.push({
-    id: 0,
-    name: (humanName || 'Citizen').trim() || 'Citizen',
-    avatar: avatars[0],
-    isHuman: true,
-    personality: 'human',
-    role: roles[0],
-    party: roles[0] === ROLES.LIBERAL ? PARTIES.LIBERAL : PARTIES.FASCIST,
-    alive: true,
-    investigatedBy: null,
-  });
+  for (let i = 0; i < 10; i++) {
+    const isHuman = i < roster.length;
+    const name = isHuman
+      ? (roster[i].name || `Player ${i + 1}`).trim() || `Player ${i + 1}`
+      : handles[i - roster.length];
 
-  for (let i = 1; i < 10; i++) {
     players.push({
       id: i,
-      name: handles[i - 1],
+      name,
       avatar: avatars[i],
-      isHuman: false,
-      personality: PERSONALITIES[i % PERSONALITIES.length],
+      isHuman,
+      peerId: isHuman ? roster[i].peerId : null,
+      personality: isHuman ? 'human' : PERSONALITIES[i % PERSONALITIES.length],
       role: roles[i],
       party: roles[i] === ROLES.LIBERAL ? PARTIES.LIBERAL : PARTIES.FASCIST,
       alive: true,

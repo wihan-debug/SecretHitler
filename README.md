@@ -3,10 +3,11 @@
 A browser-based 10-player social deduction game implementing the full **Secret Hitler** 10-player ruleset inside a virtual council hall.
 
 ## How to Play
-1. Open [index.html](index.html) in any modern web browser (no server or build step required).
-2. Enter your alias and click **Join Random 10-Player Table** (or pick a table in the Virtual Council Hall).
-3. Inspect your secret role (**6 Liberals**, **3 Fascists**, **1 Secret Hitler**).
-4. Play through Nominations, Simultaneous **Ja! / Nein!** Votes, Secret Legislative Sessions, Claims & Conflict Detection, and Executive Powers (**Investigate Loyalty**, **Special Election**, **Execution**, and **Veto Power**).
+1. Open [index.html](index.html) (or your GitHub Pages URL) in any modern web browser.
+2. **Solo vs 9 AI**: Enter your alias and click **Solo vs 9 AI** (or pick a table in the Virtual Council Hall).
+3. **Multiplayer with Friends**: Click **Host Friends Table** to generate a 4-digit Room Code and invite link. Friends enter the code (or open the link) to join, and any remaining seats up to 10 are automatically filled with AI.
+4. Inspect your secret role (**6 Liberals**, **3 Fascists**, **1 Secret Hitler**).
+5. Play through Nominations, Simultaneous **Ja! / Nein!** Votes, Secret Legislative Sessions, Claims & Conflict Detection, and Executive Powers (**Investigate Loyalty**, **Special Election**, **Execution**, and **Veto Power**).
 
 ## Files
 - `index.html` — App shell, Virtual Hall lobby, 10-seat Council Table, Sidebar, and Modals
