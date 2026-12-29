@@ -1,0 +1,947 @@
+:root {
+  --bg-dark: #0e1015;
+  --bg-panel: #161a22;
+  --bg-card: #1d222d;
+  --border: #2c3344;
+  --gold: #d4af37;
+  --gold-dim: #9c7e22;
+  --text: #eef1f7;
+  --text-muted: #9aa4b8;
+  --liberal: #3b82f6;
+  --liberal-bg: rgba(59, 130, 246, 0.16);
+  --fascist: #ef4444;
+  --fascist-bg: rgba(239, 68, 68, 0.16);
+  --hitler: #991b1b;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at top, #1a1f2c 0%, var(--bg-dark) 70%);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Topbar */
+.topbar {
+  height: 60px;
+  padding: 0 24px;
+  background: rgba(18, 21, 29, 0.92);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-emblem {
+  font-size: 26px;
+}
+
+.brand h1 {
+  font-size: 17px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: block;
+}
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.room-badge {
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid var(--gold-dim);
+  color: var(--gold);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Buttons */
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+  color: var(--text);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #272e3d;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #c9a227, #9e7b16);
+  color: #111;
+  border: none;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #dfb83b, #b58d1c);
+}
+
+.btn-lg {
+  padding: 12px 22px;
+  font-size: 15px;
+}
+
+.btn-ghost {
+  background: transparent;
+}
+
+.btn-danger {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+}
+
+.btn-ja {
+  background: #f8fafc;
+  color: #0f172a;
+  font-weight: 800;
+  padding: 10px 26px;
+}
+
+.btn-nein {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 2px solid #64748b;
+  font-weight: 800;
+  padding: 10px 26px;
+}
+
+/* Lobby View */
+.lobby-view {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 20px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.hero-card {
+  background: linear-gradient(135deg, #1b202b 0%, #141720 100%);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 28px;
+  align-items: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.pill {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: 1.6px;
+  font-weight: 700;
+  color: var(--gold);
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.hero-text h2 {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.hero-text p {
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.player-setup label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.setup-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.setup-row input {
+  background: var(--bg-dark);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  width: 210px;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.stat-box {
+  background: var(--liberal-bg);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: 12px;
+  padding: 20px 10px;
+  text-align: center;
+}
+
+.stat-box.fascist {
+  background: var(--fascist-bg);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.stat-box.hitler {
+  background: rgba(153, 27, 27, 0.25);
+  border-color: rgba(239, 68, 68, 0.55);
+}
+
+.stat-val {
+  display: block;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.stat-lbl {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.hall-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 14px;
+}
+
+.hall-hint {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.table-directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.table-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.table-card:hover {
+  border-color: var(--gold-dim);
+  transform: translateY(-2px);
+}
+
+.table-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.table-name {
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.table-status {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+}
+
+.table-status.busy {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+}
+
+.table-seats-mini {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.mini-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.mini-dot.empty {
+  background: transparent;
+  border: 1px dashed var(--text-muted);
+}
+
+/* Game View Layout */
+.game-view {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  height: calc(100vh - 60px);
+  overflow: hidden;
+}
+
+.table-arena {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 20px;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+/* Policy Boards Bar */
+.boards-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1.15fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.board {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+.liberal-board {
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+.fascist-board {
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.board-title {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.liberal-board .board-title {
+  color: #93c5fd;
+}
+
+.fascist-board .board-title {
+  color: #fca5a5;
+}
+
+.slots {
+  display: flex;
+  gap: 6px;
+}
+
+.slot {
+  flex: 1;
+  height: 40px;
+  border-radius: 6px;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  background: rgba(0, 0, 0, 0.25);
+  position: relative;
+}
+
+.slot.enacted-liberal {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  border: 1px solid #93c5fd;
+  color: white;
+  font-weight: 800;
+}
+
+.slot.enacted-fascist {
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  border: 1px solid #fca5a5;
+  color: white;
+  font-weight: 800;
+}
+
+.deck-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+.deck-pile {
+  text-align: center;
+  padding: 4px 10px;
+  background: var(--bg-card);
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.deck-num {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.deck-lbl {
+  font-size: 9px;
+  color: var(--text-muted);
+  letter-spacing: 0.8px;
+}
+
+.tracker-box {
+  text-align: center;
+}
+
+.tracker-lbl {
+  display: block;
+  font-size: 9px;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+  letter-spacing: 0.8px;
+}
+
+.tracker-dots {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.tracker-dots .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--warning);
+}
+
+.tracker-dots .dot.active {
+  background: var(--warning);
+  box-shadow: 0 0 8px var(--warning);
+}
+
+/* Phase Banner */
+.phase-banner {
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 10px;
+  padding: 8px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+#phase-title {
+  font-weight: 700;
+  color: var(--gold);
+  font-size: 14px;
+}
+
+#phase-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Virtual 10-Seat Table Stage */
+.table-stage {
+  position: relative;
+  flex: 1;
+  min-height: 470px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.virtual-table {
+  width: 66%;
+  height: 60%;
+  min-width: 340px;
+  min-height: 230px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, #3b2618 0%, #24160e 70%, #170d08 100%);
+  border: 10px solid #4a301e;
+  box-shadow:
+    inset 0 0 50px rgba(0, 0, 0, 0.75),
+    0 20px 60px rgba(0, 0, 0, 0.7),
+    0 0 0 2px rgba(212, 175, 55, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+.table-center {
+  text-align: center;
+  padding: 16px 24px;
+  max-width: 90%;
+}
+
+.gavel-icon {
+  font-size: 26px;
+  margin-bottom: 4px;
+}
+
+#center-prompt {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f4e7c5;
+  margin-bottom: 10px;
+}
+
+.action-bar {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.seats-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.seat {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 118px;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.2s ease;
+}
+
+.seat-card {
+  width: 100%;
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 8px;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+
+.seat.is-you .seat-card {
+  border-color: var(--gold);
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.3);
+}
+
+.seat.is-president .seat-card {
+  border-color: #f59e0b;
+}
+
+.seat.is-chancellor .seat-card {
+  border-color: #38bdf8;
+}
+
+.seat.is-dead .seat-card {
+  opacity: 0.45;
+  filter: grayscale(1);
+  border-style: dashed;
+}
+
+.seat.selectable .seat-card {
+  cursor: pointer;
+  border-color: #22c55e;
+  animation: pulseSelect 1.2s infinite;
+}
+
+@keyframes pulseSelect {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+  50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+}
+
+.seat-avatar {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.seat-name {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seat-badges {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.badge {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.badge-pres { background: #f59e0b; color: #111; }
+.badge-chan { background: #38bdf8; color: #082f49; }
+.badge-dead { background: #ef4444; color: #fff; }
+.badge-term { background: #475569; color: #e2e8f0; }
+.badge-fascist-ally { background: #dc2626; color: #fff; }
+.badge-hitler-ally { background: #7f1d1d; color: #fecaca; border: 1px solid #ef4444; }
+
+.vote-pill {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.vote-pill.ja { background: #f8fafc; color: #0f172a; }
+.vote-pill.nein { background: #1e293b; color: #f8fafc; border: 1px solid #94a3b8; }
+
+.speech-bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 11px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  max-width: 170px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  z-index: 10;
+  animation: fadePop 0.2s ease;
+}
+
+@keyframes fadePop {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Sidebar */
+.sidebar {
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.sidebar-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 12px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.tab-btn.active {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+  background: rgba(212, 175, 55, 0.06);
+}
+
+.tab-panel {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tab-panel.active {
+  display: flex;
+}
+
+.chat-log, .claims-log, .notes-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chat-msg {
+  font-size: 13px;
+  line-height: 1.4;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+
+.chat-msg.system {
+  background: rgba(212, 175, 55, 0.09);
+  border-left: 3px solid var(--gold);
+  color: #f3e8c8;
+  font-size: 12px;
+}
+
+.chat-msg .sender {
+  font-weight: 700;
+  color: var(--gold);
+  margin-right: 6px;
+}
+
+.chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.chat-form input {
+  flex: 1;
+  background: var(--bg-dark);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.panel-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 10px 12px 4px;
+}
+
+.claim-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-size: 12px;
+}
+
+.claim-card.conflict {
+  border-color: var(--fascist);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.note-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+.note-tag {
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #334155;
+  color: #e2e8f0;
+}
+
+.note-tag.lib { background: var(--liberal); color: #fff; }
+.note-tag.fas { background: var(--fascist); color: #fff; }
+.note-tag.hit { background: #7f1d1d; color: #fecaca; }
+
+.my-role-reminder {
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* Modals */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 7, 11, 0.78);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 20px;
+}
+
+.modal-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--gold-dim);
+  border-radius: 16px;
+  max-width: 560px;
+  width: 100%;
+  padding: 26px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8);
+}
+
+.modal-card h2 {
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.modal-card p {
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+
+.policy-choices {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  margin: 18px 0;
+}
+
+.policy-tile {
+  width: 110px;
+  height: 148px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 0.15s ease;
+}
+
+.policy-tile:hover {
+  transform: translateY(-4px);
+}
+
+.policy-tile.liberal {
+  background: linear-gradient(160deg, #2563eb, #1e3a8a);
+  border-color: #93c5fd;
+  color: #fff;
+}
+
+.policy-tile.fascist {
+  background: linear-gradient(160deg, #dc2626, #7f1d1d);
+  border-color: #fca5a5;
+  color: #fff;
+}
+
+.role-reveal-box {
+  padding: 18px;
+  border-radius: 12px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.role-reveal-box.liberal {
+  background: var(--liberal-bg);
+  border: 1px solid var(--liberal);
+}
+
+.role-reveal-box.fascist {
+  background: var(--fascist-bg);
+  border: 1px solid var(--fascist);
+}
+
+.role-reveal-box.hitler {
+  background: rgba(127, 29, 29, 0.35);
+  border: 1px solid #ef4444;
+}
+
+@media (max-width: 980px) {
+  .game-view {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .sidebar {
+    height: 420px;
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+  .hero-card {
+    grid-template-columns: 1fr;
+  }
+  .boards-bar {
+    grid-template-columns: 1fr;
+  }
+}

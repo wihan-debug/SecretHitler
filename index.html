@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Council — 10-Player Virtual World</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-emblem">⚖️</span>
+        <div>
+          <h1>SECRET COUNCIL</h1>
+          <span class="brand-sub">Virtual World • 10-Player Social Deduction</span>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <span id="room-badge" class="room-badge hidden">Table #104 • 10 Players</span>
+        <button id="btn-sound" class="btn btn-ghost" title="Toggle Sound">🔊 Sound On</button>
+        <button id="btn-rules" class="btn btn-ghost">📜 Rules</button>
+        <button id="btn-leave" class="btn btn-danger hidden">Leave Table</button>
+      </div>
+    </header>
+
+    <!-- LOBBY VIEW: Virtual World Hall -->
+    <main id="lobby-view" class="lobby-view">
+      <section class="hero-card">
+        <div class="hero-text">
+          <div class="pill">VIRTUAL COUNCIL HALL</div>
+          <h2>Take a Seat at a 10-Player Table</h2>
+          <p>
+            Enter a virtual world of secret factions, hidden agendas, and high-stakes table talk.
+            Join 9 random players around the council table, enact policies, spot lies in legislative claims,
+            and uncover who is secretly leading the Fascist plot.
+          </p>
+          <div class="player-setup">
+            <label for="player-name-input">Your Alias</label>
+            <div class="setup-row">
+              <input id="player-name-input" type="text" maxlength="16" placeholder="Enter your name..." value="Citizen" />
+              <button id="btn-quick-join" class="btn btn-primary btn-lg">
+                🎲 Join Random 10-Player Table
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <span class="stat-val">6</span>
+            <span class="stat-lbl">Liberals</span>
+          </div>
+          <div class="stat-box fascist">
+            <span class="stat-val">3</span>
+            <span class="stat-lbl">Fascists</span>
+          </div>
+          <div class="stat-box hitler">
+            <span class="stat-val">1</span>
+            <span class="stat-lbl">Secret Hitler</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="hall-section">
+        <div class="hall-header">
+          <h3>Active Virtual Tables</h3>
+          <span class="hall-hint">Click any open seat table to join immediately</span>
+        </div>
+        <div id="table-directory" class="table-directory"></div>
+      </section>
+    </main>
+
+    <!-- GAME VIEW: 10-Seat Virtual Table -->
+    <main id="game-view" class="game-view hidden">
+      <!-- Left/Center: Virtual Table & Policy Boards -->
+      <section class="table-arena">
+        <!-- Policy Tracks & Deck -->
+        <div class="boards-bar">
+          <div class="board liberal-board">
+            <div class="board-title">
+              <span>LIBERAL POLICIES</span>
+              <span id="lib-count">0 / 5</span>
+            </div>
+            <div class="slots" id="liberal-slots">
+              <div class="slot"></div>
+              <div class="slot"></div>
+              <div class="slot"></div>
+              <div class="slot"></div>
+              <div class="slot"></div>
+            </div>
+          </div>
+
+          <div class="deck-status">
+            <div class="deck-pile" title="Draw Deck">
+              <span class="deck-num" id="draw-count">17</span>
+              <span class="deck-lbl">DECK</span>
+            </div>
+            <div class="tracker-box" title="Election Tracker (3 failed = Chaos)">
+              <span class="tracker-lbl">CHAOS TRACKER</span>
+              <div class="tracker-dots" id="tracker-dots">
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+              </div>
+            </div>
+            <div class="deck-pile discard" title="Discard Pile">
+              <span class="deck-num" id="discard-count">0</span>
+              <span class="deck-lbl">DISCARD</span>
+            </div>
+          </div>
+
+          <div class="board fascist-board">
+            <div class="board-title">
+              <span>FASCIST POLICIES</span>
+              <span id="fas-count">0 / 6</span>
+            </div>
+            <div class="slots" id="fascist-slots">
+              <div class="slot" data-power="Investigate">🔍</div>
+              <div class="slot" data-power="Investigate">🔍</div>
+              <div class="slot" data-power="Special Election">👑</div>
+              <div class="slot" data-power="Execute">💀</div>
+              <div class="slot" data-power="Execute + Veto">💀</div>
+              <div class="slot" data-power="Fascist Win">☠️</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase Banner -->
+        <div id="phase-banner" class="phase-banner">
+          <span id="phase-title">Gathering at the Table...</span>
+          <span id="phase-sub">Waiting for players to inspect their secret roles.</span>
+        </div>
+
+        <!-- 10-Seat Virtual Table -->
+        <div class="table-stage">
+          <div class="virtual-table">
+            <div class="table-center">
+              <div id="center-status" class="center-status">
+                <div class="gavel-icon">🔨</div>
+                <div id="center-prompt">Council in Session</div>
+              </div>
+              <div id="action-bar" class="action-bar"></div>
+            </div>
+          </div>
+          <div id="seats-layer" class="seats-layer"></div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Chat, Claims, Deduction Notebook -->
+      <aside class="sidebar">
+        <div class="sidebar-tabs">
+          <button class="tab-btn active" data-tab="chat">💬 Table Chat</button>
+          <button class="tab-btn" data-tab="claims">📋 Claims</button>
+          <button class="tab-btn" data-tab="notes">🕵️ Notes</button>
+        </div>
+
+        <div id="tab-chat" class="tab-panel active">
+          <div id="chat-log" class="chat-log"></div>
+          <form id="chat-form" class="chat-form">
+            <input id="chat-input" type="text" maxlength="140" placeholder="Say something to the table..." autocomplete="off" />
+            <button type="submit" class="btn btn-primary">Send</button>
+          </form>
+        </div>
+
+        <div id="tab-claims" class="tab-panel">
+          <div class="panel-hint">Official legislative claims &amp; investigation reports from the table.</div>
+          <div id="claims-log" class="claims-log"></div>
+        </div>
+
+        <div id="tab-notes" class="tab-panel">
+          <div class="panel-hint">Click a player's tag to mark your personal suspicion (Private to you).</div>
+          <div id="notes-list" class="notes-list"></div>
+          <div id="my-role-reminder" class="my-role-reminder"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- MODALS -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+      <div id="modal-card" class="modal-card"></div>
+    </div>
+  </div>
+
+  <script src="js/constants.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

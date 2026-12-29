@@ -1,0 +1,18 @@
+# Secret Council — 10-Player Virtual World
+
+A browser-based 10-player social deduction game implementing the full **Secret Hitler** 10-player ruleset inside a virtual council hall.
+
+## How to Play
+1. Open [index.html](index.html) in any modern web browser (no server or build step required).
+2. Enter your alias and click **Join Random 10-Player Table** (or pick a table in the Virtual Council Hall).
+3. Inspect your secret role (**6 Liberals**, **3 Fascists**, **1 Secret Hitler**).
+4. Play through Nominations, Simultaneous **Ja! / Nein!** Votes, Secret Legislative Sessions, Claims & Conflict Detection, and Executive Powers (**Investigate Loyalty**, **Special Election**, **Execution**, and **Veto Power**).
+
+## Files
+- `index.html` — App shell, Virtual Hall lobby, 10-seat Council Table, Sidebar, and Modals
+- `styles.css` — Dark-academia / council-chamber visual theme and 10-seat elliptical layout
+- `js/constants.js` — 10-player role distribution, 17-tile deck, 9–10 player board powers, and random player/table generators
+- `js/engine.js` — Complete 10-player Secret Hitler state machine
+- `js/ai.js` — AI deduction memory, voting, legislative strategy, executive targeting, and table chatter
+- `js/ui.js` — Lobby, table, policy boards, deduction notebook, and modal rendering
+- `js/main.js` — App controller, chat wiring, and Web Audio sound effects
