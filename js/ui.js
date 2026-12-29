@@ -80,10 +80,22 @@ const UI = {
     }
 
     const fasSlots = document.getElementById('fascist-slots').children;
-    const icons = ['🔍', '🔍', '👑', '💀', '💀', '☠️'];
+    const powers = [
+      ['🔍', 'Inspect'],
+      ['🔍', 'Inspect'],
+      ['👑', 'Special'],
+      ['💀', 'Execute'],
+      ['💀', 'Exec+Veto'],
+      ['☠️', 'Win'],
+    ];
     for (let i = 0; i < 6; i++) {
-      fasSlots[i].className = i < engine.fascistPolicies ? 'slot enacted-fascist' : 'slot';
-      fasSlots[i].textContent = i < engine.fascistPolicies ? '🦅' : icons[i];
+      if (i < engine.fascistPolicies) {
+        fasSlots[i].className = 'slot enacted-fascist';
+        fasSlots[i].innerHTML = '<span>🦅</span>';
+      } else {
+        fasSlots[i].className = 'slot';
+        fasSlots[i].innerHTML = `<span>${powers[i][0]}</span><small>${powers[i][1]}</small>`;
+      }
     }
 
     const dots = document.getElementById('tracker-dots').children;
@@ -93,10 +105,30 @@ const UI = {
   },
 
   renderPhaseBanner(engine) {
+    const banner = document.getElementById('phase-banner');
     const titleEl = document.getElementById('phase-title');
     const subEl = document.getElementById('phase-sub');
     const pres = engine.getPlayer(engine.presidentId);
     const chan = engine.chancellorId !== null ? engine.getPlayer(engine.chancellorId) : null;
+
+    banner.className = 'phase-banner';
+    if (engine.phase === 'VOTING') banner.classList.add('phase-voting');
+    if (engine.phase === 'EXECUTIVE') banner.classList.add('phase-executive');
+
+    const activeStep =
+      engine.phase === 'NOMINATION'
+        ? 'NOMINATION'
+        : engine.phase === 'VOTING'
+        ? 'VOTING'
+        : engine.phase.startsWith('LEGISLATIVE') || engine.phase === 'VETO_CONFIRM'
+        ? 'LEGISLATIVE'
+        : engine.phase === 'EXECUTIVE'
+        ? 'EXECUTIVE'
+        : '';
+
+    document.querySelectorAll('#phase-steps .p-step').forEach((el) => {
+      el.classList.toggle('active', el.dataset.step === activeStep);
+    });
 
     const map = {
       ROLE_REVEAL: ['Secret Role Briefing', 'Inspect your secret identity before the council begins.'],
@@ -172,19 +204,58 @@ const UI = {
       }
 
       let voteHtml = '';
-      if (showVotes && engine.votes[p.id]) {
-        const v = engine.votes[p.id];
-        voteHtml = `<div class="vote-pill ${v.toLowerCase()}">${v}!</div>`;
+      if (engine.phase === 'VOTING' && p.alive) {
+        if (showVotes && engine.votes[p.id]) {
+          const v = engine.votes[p.id];
+          voteHtml = `<div class="vote-pill ${v.toLowerCase()}">${v}!</div>`;
+        } else if (engine.votes[p.id]) {
+          voteHtml = `<div class="vote-pill locked">✓ Voted</div>`;
+        } else {
+          voteHtml = `<div class="vote-pill thinking">⏳</div>`;
+        }
+      }
+
+      let noteBtnHtml = '';
+      if (!isYou) {
+        const noteState = this.notes[p.id] || 'unknown';
+        const noteIcon = { unknown: '?', lib: '🕊️', fas: '🦅', hit: '☠️' }[noteState];
+        noteBtnHtml = `<button class="seat-note-btn ${noteState === 'unknown' ? '' : noteState}" title="Tag suspicion (private)" data-note-id="${p.id}">${noteIcon}</button>`;
+      }
+
+      let selectHintHtml = '';
+      if (eligibleIds.has(p.id)) {
+        const actionWord = canHumanNominate
+          ? 'NOMINATE'
+          : engine.pendingPower === 'INVESTIGATE'
+          ? 'INSPECT'
+          : engine.pendingPower === 'EXECUTE'
+          ? 'EXECUTE'
+          : 'SELECT';
+        selectHintHtml = `<div class="seat-select-hint">${actionWord}</div>`;
       }
 
       seat.innerHTML = `
         <div class="seat-card">
+          ${noteBtnHtml}
           ${voteHtml}
           <div class="seat-avatar">${p.avatar}</div>
           <div class="seat-name">${p.name}${isYou ? ' (You)' : ''}</div>
           <div class="seat-badges">${badges.join('')}</div>
+          ${selectHintHtml}
         </div>
       `;
+
+      const noteBtn = seat.querySelector('[data-note-id]');
+      if (noteBtn) {
+        noteBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const cycle = ['unknown', 'lib', 'fas', 'hit'];
+          const cur = this.notes[p.id] || 'unknown';
+          this.notes[p.id] = cycle[(cycle.indexOf(cur) + 1) % cycle.length];
+          this.renderSeats(engine);
+          this.renderNotes(engine);
+        });
+      }
 
       if (eligibleIds.has(p.id)) {
         seat.addEventListener('click', () => {
@@ -241,8 +312,23 @@ const UI = {
       btn.textContent = 'View Final Summary';
       btn.onclick = () => this.showGameOverModal(engine);
       bar.appendChild(btn);
+    } else if (engine.phase === 'LEGISLATIVE_PRES' || engine.phase === 'LEGISLATIVE_CHAN' || engine.phase === 'VETO_CONFIRM') {
+      const cardCount = engine.phase === 'LEGISLATIVE_PRES' ? 3 : 2;
+      prompt.textContent =
+        engine.phase === 'LEGISLATIVE_PRES'
+          ? `President ${pres.name} drew 3 policies...`
+          : engine.phase === 'VETO_CONFIRM'
+          ? `Veto proposed! Waiting on President ${pres.name}...`
+          : `Chancellor ${chan ? chan.name : ''} received 2 policies...`;
+
+      const cardsDiv = document.createElement('div');
+      cardsDiv.className = 'table-cards-visual';
+      cardsDiv.innerHTML = Array.from({ length: cardCount })
+        .map(() => '<div class="mini-policy-card">⚖️</div>')
+        .join('');
+      bar.appendChild(cardsDiv);
     } else {
-      prompt.textContent = 'Legislative Session in progress...';
+      prompt.textContent = 'Council in Session';
     }
   },
 

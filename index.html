@@ -123,20 +123,28 @@
               <span id="fas-count">0 / 6</span>
             </div>
             <div class="slots" id="fascist-slots">
-              <div class="slot" data-power="Investigate">🔍</div>
-              <div class="slot" data-power="Investigate">🔍</div>
-              <div class="slot" data-power="Special Election">👑</div>
-              <div class="slot" data-power="Execute">💀</div>
-              <div class="slot" data-power="Execute + Veto">💀</div>
-              <div class="slot" data-power="Fascist Win">☠️</div>
+              <div class="slot" title="1st Fascist: Investigate Loyalty"><span>🔍</span><small>Inspect</small></div>
+              <div class="slot" title="2nd Fascist: Investigate Loyalty"><span>🔍</span><small>Inspect</small></div>
+              <div class="slot" title="3rd Fascist: Special Election"><span>👑</span><small>Special</small></div>
+              <div class="slot" title="4th Fascist: Execute a Player"><span>💀</span><small>Execute</small></div>
+              <div class="slot" title="5th Fascist: Execute + Veto Unlocked"><span>💀</span><small>Exec+Veto</small></div>
+              <div class="slot" title="6th Fascist: Fascists Win"><span>☠️</span><small>Win</small></div>
             </div>
           </div>
         </div>
 
-        <!-- Phase Banner -->
+        <!-- Visual Phase & Step Progress Banner -->
         <div id="phase-banner" class="phase-banner">
-          <span id="phase-title">Gathering at the Table...</span>
-          <span id="phase-sub">Waiting for players to inspect their secret roles.</span>
+          <div class="phase-left">
+            <span id="phase-title">Gathering at the Table...</span>
+            <span id="phase-sub">Waiting for players to inspect their secret roles.</span>
+          </div>
+          <div id="phase-steps" class="phase-steps">
+            <span class="p-step" data-step="NOMINATION">1. Nominate</span>
+            <span class="p-step" data-step="VOTING">2. Vote</span>
+            <span class="p-step" data-step="LEGISLATIVE">3. Policies</span>
+            <span class="p-step" data-step="EXECUTIVE">4. Power</span>
+          </div>
         </div>
 
         <!-- 10-Seat Virtual Table -->
